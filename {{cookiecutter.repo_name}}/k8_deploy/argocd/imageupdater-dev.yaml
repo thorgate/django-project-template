@@ -81,11 +81,12 @@ spec:
           # TODO: set your project's https git URL
           repository: https://gitlab.com/your-group/{{ cookiecutter.repo_name }}.git
 {%- endif %}
-          # Relative to the Application's kustomize source path
-          # (helm_deploy/dev/extra/), not to this file: ../images.yaml is
-          # helm_deploy/dev/images.yaml. Using the absolute path here resulted
-          # in a doubled write-back path in earlier image-updater versions.
-          writeBackTarget: "helmvalues:../images.yaml"
+          # Repo-root path (leading `/`). The relative `../images.yaml` used to
+          # resolve against the Application's kustomize source path
+          # (helm_deploy/dev/extra/); with image-updater v1.2.2 it resolves against
+          # the clone root, lands outside the clone and every cycle fails with
+          # "nothing to commit, working tree clean".
+          writeBackTarget: "helmvalues:/helm_deploy/dev/images.yaml"
           # Branch image-updater writes the bumped image tag back to.
           # Must match the branch your ArgoCD Application tracks.
           branch: {{ default_git_branch }}
