@@ -50,105 +50,31 @@ stages:
       - ${CI_PROJECT_DIR}/.cache/virtualenvs
 
 
-test_main:
+test-generation:
   extends: .test_tag
-  variables:
-    TEST_TAG: main
-
-test_KUBERNETES:
-  extends: .test_tag
-  variables:
-    TEST_TAG: KUBERNETES
-
-test_CELERY:
-  extends: .test_tag
-  variables:
-    TEST_TAG: CELERY
-
-test_STORYBOOK:
-  extends: .test_tag
-  variables:
-    TEST_TAG: STORYBOOK
-
-test_STORYBOOK_VITE:
-  extends: .test_tag
-  variables:
-    TEST_TAG: STORYBOOK_VITE
-
-test_WEBAPP_VITE:
-  extends: .test_tag
-  variables:
-    TEST_TAG: WEBAPP_VITE
-
-test_WEBAPP_NO_TYPESCRIPT:
-  extends: .test_tag
-  variables:
-    TEST_TAG: WEBAPP_NO_TYPESCRIPT
-
-test_WEBAPP_VITE_NO_TYPESCRIPT:
-  extends: .test_tag
-  variables:
-    TEST_TAG: WEBAPP_VITE_NO_TYPESCRIPT
-
-test_SPA:
-  extends: .test_tag
-  variables:
-    TEST_TAG: SPA
-
-test_SPA_NEXT:
-  extends: .test_tag
-  variables:
-    TEST_TAG: SPA_NEXT
-
-test_debian_SPA:
-  extends: .test_tag
-  variables:
-    TEST_TAG: DEBIAN_SPA
-
-test_debian_SPA_NEXT:
-  extends: .test_tag
-  variables:
-    TEST_TAG: DEBIAN_SPA_NEXT
-
-test_debian_WEBAPP:
-  extends: .test_tag
-  variables:
-    TEST_TAG: DEBIAN_WEBAPP
-
-test_mypy_WEBAPP:
-  extends: .test_tag
-  variables:
-    TEST_TAG: MYPY_WEBAPP
-
-test_mypy_SPA:
-  extends: .test_tag
-  variables:
-    TEST_TAG: MYPY_SPA
-
-test_mypy_SPA_NEXT:
-  extends: .test_tag
-  variables:
-    TEST_TAG: MYPY_SPA_NEXT
-
-test_cypress_spa:
-  extends: .test_tag
-  variables:
-    TEST_TAG: CYPRESS_SPA
-
-test_cypress_spa_next:
-  extends: .test_tag
-  variables:
-    TEST_TAG: CYPRESS_SPA_NEXT
-
-test_cypress_webapp:
-  extends: .test_tag
-  variables:
-    TEST_TAG: CYPRESS_WEBAPP
-
-test_auto_deploy_generation:
-  extends: .test_tag
-  variables:
-    TEST_TAG: AUTO_DEPLOY
+  parallel:
+    matrix:
+      - TEST_TAG:
+        - main
+        - KUBERNETES
+        - CELERY
+        - STORYBOOK
+        - STORYBOOK_VITE
+        - WEBAPP_VITE
+        - WEBAPP_NO_TYPESCRIPT
+        - WEBAPP_VITE_NO_TYPESCRIPT
+        - SPA
+        - SPA_NEXT
+        - DEBIAN_SPA
+        - DEBIAN_SPA_NEXT
+        - DEBIAN_WEBAPP
+        - MYPY_WEBAPP
+        - MYPY_SPA
+        - MYPY_SPA_NEXT
+        - CYPRESS_SPA
+        - CYPRESS_SPA_NEXT
+        - CYPRESS_WEBAPP
+        - AUTO_DEPLOY
 
 test_frontend_codemods:
   stage: test
