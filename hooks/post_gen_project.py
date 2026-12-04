@@ -332,28 +332,15 @@ def strip_typescript(cwd):
                 os.remove(os.path.join(root, name))
 
     # detype formats its output with prettier, which resolves the "prettier" key
-    # in package.json. The @thorgate/prettier-config preset is not installed yet
-    # at this point, so temporarily inline its options.
+    # in package.json. It formats using the SOURCE file name (.ts/.tsx), while
+    # the output is plain JS that the project formats with trailingComma=all
+    # (see the *.js override) - so temporarily make that the base option.
     pkg_path = os.path.join(webapp_dir, 'package.json')
     with open(pkg_path) as fp:
         original_pkg = fp.read()
 
     pkg = json.loads(original_pkg)
-    # The stripped output is all plain JS, which the project formats with
-    # trailingComma=all (see the preset's *.js override)
-    pkg['prettier'] = {
-        'trailingComma': 'all',
-        'printWidth': 80,
-        'singleQuote': True,
-        'jsxSingleQuote': False,
-        'endOfLine': 'lf',
-        'tabWidth': 4,
-        'semi': True,
-        'overrides': [
-            {'files': '*.js', 'options': {'trailingComma': 'all'}},
-            {'files': '*.jsx', 'options': {'trailingComma': 'all'}},
-        ],
-    }
+    pkg['prettier'] = {**pkg.get('prettier', {}), 'trailingComma': 'all'}
     with open(pkg_path, 'w') as fp:
         json.dump(pkg, fp, indent=2)
 

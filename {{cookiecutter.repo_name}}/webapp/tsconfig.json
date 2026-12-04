@@ -15,7 +15,6 @@
     "strictNullChecks": true,
     "strict": true,
     "pretty": true,
-    "suppressImplicitAnyIndexErrors": true,
     "skipLibCheck": true,
     "jsx": "react",
     "lib": ["es2017", "dom", "esnext"],

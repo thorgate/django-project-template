@@ -64,7 +64,7 @@
     "_ end::python_version[] ": "",
 
     "_ tag::node_version[] ":"",
-    "node_version": ["22", "24", "20"],
+    "node_version": ["22", "24", "26", "20"],
     "_ end::node_version[] ": "",
 
     "_ tag::postgres_version[] ":"",

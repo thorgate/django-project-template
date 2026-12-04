@@ -8,7 +8,7 @@ globalThis.django = {
     interpolate: (
         fmt: string,
         obj?: Array<string | number> | Record<string, string | number>,
-        named?: boolean,
+        named?: boolean
     ) => {
         if (!obj) {
             return fmt;
@@ -16,7 +16,7 @@ globalThis.django = {
         if (named) {
             const values = obj as Record<string, string | number>;
             return fmt.replace(/%\(\w+\)s/g, (match) =>
-                String(values[match.slice(2, -2)]),
+                String(values[match.slice(2, -2)])
             );
         }
         const values = [...(obj as Array<string | number>)];
@@ -33,7 +33,7 @@ globalThis.django = {
         context: string,
         singular: string,
         plural: string,
-        objectCount: number,
+        objectCount: number
     ) => (objectCount !== 1 ? plural : singular),
 };
 

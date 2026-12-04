@@ -71,8 +71,7 @@ COPY ./webapp/.babelrc .
 {%- else %}
 COPY ./webapp/vite.config.* ./
 {%- endif %}
-COPY ./webapp/.eslintrc.js .
-COPY ./webapp/.eslintignore .
+COPY ./webapp/eslint.config.mjs .
 
 # Install node requirements
 COPY ./webapp/package.json .

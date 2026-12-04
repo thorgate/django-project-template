@@ -1,4 +1,3 @@
-/* eslint-disable import/no-extraneous-dependencies */
 import { render as rtlRender } from '@testing-library/react';
 import React, { ReactElement, ReactNode } from 'react';
 import { Provider } from 'react-redux';

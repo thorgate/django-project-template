@@ -2,7 +2,23 @@
   "name": "{{ cookiecutter.repo_name }}",
   "version": "1.0.0",
   "private": true,
-  "prettier": "@thorgate/prettier-config",
+  "prettier": {
+    "trailingComma": "es5",
+    "printWidth": 80,
+    "singleQuote": true,
+    "jsxSingleQuote": false,
+    "endOfLine": "lf",
+    "tabWidth": 4,
+    "semi": true,
+    "overrides": [
+      {
+        "files": ["*.js", "*.jsx"],
+        "options": {
+          "trailingComma": "all"
+        }
+      }
+    ]
+  },
 {#- @types/minimatch@6.0.0 is an empty stub: no index.d.ts and no `types` field.
     tsconfig.json auto-includes every node_modules/@types folder, so tsc fails the
     whole project with TS2688 "Cannot find type definition file for 'minimatch'".
@@ -77,73 +93,53 @@
     "@storybook/react-vite": "^8.6.14",
     {%- endif %}
     {%- endif %}
+    "@eslint/js": "^9.14.0",
     {%- if cookiecutter.frontend_style == WEBAPP %}
     "@testing-library/jest-dom": "^5.11.6",
     {%- else %}
     "@testing-library/jest-dom": "~6.6.3",
     {%- endif %}
     "@testing-library/react": "^11.2.2",
-    "@thorgate/eslint-config": "^2.1.0",
-    {%- if cookiecutter.webapp_typescript == YES %}
-    "@thorgate/eslint-config-typescript": "^2.1.0",
-    {%- endif %}
-    "@thorgate/prettier-config": "1.0.1",
     {%- if cookiecutter.webapp_typescript == YES %}
     "@types/node": "18.15.13",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@types/react-redux": "^7.1.34",
     "@types/redux-logger": "^3.0.13",
-    "@typescript-eslint/eslint-plugin": "^4.12.0",
-    "@typescript-eslint/parser": "^4.12.0",
     {%- endif %}
     {%- if cookiecutter.frontend_style == WEBAPP_VITE %}
     "@vitejs/plugin-react": "^4.3.4",
     "@vitest/coverage-v8": "^2.1.9",
     {%- endif %}
-    "babel-eslint": "10.1.0",
     {%- if cookiecutter.frontend_style == WEBAPP %}
     "babel-jest": "^26.6.3",
     {%- endif %}
-    "eslint": "^7.5.0",
-    "eslint-config-airbnb": "^18.2.1",
-    {%- if cookiecutter.webapp_typescript == YES %}
-    "eslint-config-airbnb-typescript": "^12.0.0",
-    {%- endif %}
-    "eslint-config-prettier": "^8.1.0",
-    "eslint-config-react-app": "^6.0.0",
-    {%- if cookiecutter.webapp_typescript == YES %}
-    "eslint-import-resolver-typescript": "^2.3.0",
-    {%- endif %}
-    {%- if cookiecutter.frontend_style == WEBAPP %}
-    "eslint-import-resolver-webpack": "^0.13.1",
-    {%- endif %}
-    "eslint-plugin-flowtype": "^5.2.0",
-    "eslint-plugin-import": "^2.22.1",
-    "eslint-plugin-jest": "^24.1.3",
-    "eslint-plugin-jsx-a11y": "^6.4.1",
-    "eslint-plugin-prettier": "^3.2.0",
-    "eslint-plugin-react": "^7.21.5",
-    "eslint-plugin-react-hooks": "^4.2.0",
+    "eslint": "^9.14.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-jsx-a11y": "^6.10.0",
+    "eslint-plugin-react": "^7.37.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "globals": "^15.12.0",
     {%- if cookiecutter.frontend_style == WEBAPP %}
     "jest": "^26.6.3",
     "jest-junit": "^12.0.0",
     {%- else %}
     "jsdom": "^26.1.0",
     {%- endif %}
-    "prettier": "2.2.1",
+    "prettier": "^3.3.3",
     {%- if cookiecutter.frontend_style == WEBAPP %}
     "react-refresh": "^0.19.0",
     {%- endif %}
     {%- if cookiecutter.webapp_include_storybook == YES and cookiecutter.frontend_style == WEBAPP %}
     "react-test-renderer": "18.3.1",
     {%- endif %}
-    "stylelint": "9.2.0",
-    "stylelint-config-standard": "18.2.0"
+    "stylelint": "^16.10.0",
+    "stylelint-config-standard-scss": "^13.1.0"
     {%- if cookiecutter.webapp_typescript == YES -%}
     ,
     "typed-scss-modules": "^8.1.1",
-    "typescript": "^4.9.5"
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.15.0"
     {%- endif %}
     {%- if cookiecutter.frontend_style == WEBAPP_VITE -%}
     ,

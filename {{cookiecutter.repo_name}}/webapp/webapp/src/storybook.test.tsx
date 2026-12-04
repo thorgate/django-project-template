@@ -1,4 +1,3 @@
-/* eslint-disable jest/valid-title */
 import { composeStories, setProjectAnnotations } from '@storybook/react';
 import { render } from '@testing-library/react';
 import React from 'react';
@@ -24,7 +23,7 @@ describe('Storyshots', () => {
 
         describe(modulePath, () => {
             Object.entries(stories).forEach(([storyName, story]) => {
-                const Story = (story as unknown) as React.ComponentType;
+                const Story = story as unknown as React.ComponentType;
                 test(storyName, () => {
                     const { container } = render(<Story />);
                     expect(container).toMatchSnapshot();
