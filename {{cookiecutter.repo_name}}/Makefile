@@ -309,7 +309,11 @@ node-install:
 
 .PHONY:
 test-node-watch: clean
-	@docker compose run --rm node {% if cookiecutter.frontend_style == SPA or cookiecutter.frontend_style == SPA_NEXT %}pnpm{% else %}yarn{% endif %} test -- --watchAll
+{%- if cookiecutter.frontend_style == SPA or cookiecutter.frontend_style == SPA_NEXT %}
+	@docker compose run --rm node pnpm test -- --watchAll
+{%- else %}
+	@docker compose run --rm node yarn test:watch
+{%- endif %}
 
 
 .PHONY:

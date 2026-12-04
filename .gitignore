@@ -6,6 +6,7 @@ yarn-error.log
 *.pyc
 .cache
 .pytest_cache
+.docker-cfg/
 venv/
 .venv/
 .nvmrc

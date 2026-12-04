@@ -2,7 +2,7 @@ import path from 'path';
 
 import react from '@vitejs/plugin-react';
 import autoprefixer from 'autoprefixer';
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
     // Must match Django's STATIC_URL setting
@@ -52,5 +52,28 @@ export default defineConfig({
         host: '0.0.0.0',
         port: 5173,
         strictPort: true,
+    },
+    test: {
+        globals: true,
+        environment: 'jsdom',
+        setupFiles: [
+            '@testing-library/jest-dom/vitest',
+            './webapp/src/test-setup.{% if cookiecutter.webapp_typescript == YES %}ts{% else %}js{% endif %}',
+        ],
+        include: ['webapp/src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
+        reporters: ['default', ['junit', { outputFile: 'coverage/junit.xml' }]],
+        coverage: {
+            provider: 'v8',
+            reportsDirectory: 'coverage',
+            reporter: ['json', 'lcov', 'text', 'clover', 'cobertura'],
+            include: ['webapp/src/**/*.{js,jsx,ts,tsx}'],
+            exclude: [
+                'webapp/src/main.{js,jsx,ts,tsx}',
+                'webapp/src/test-setup.{js,ts}',
+                'webapp/src/test-utils.{js,jsx,ts,tsx}',
+                'webapp/src/**/*.stories.{js,jsx,ts,tsx}',
+                'webapp/src/.storybook/**',
+            ],
+        },
     },
 });

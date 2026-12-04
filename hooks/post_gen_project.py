@@ -76,14 +76,17 @@ def cleanup():
             'deploy/nginx/common.{{cookiecutter.repo_name}}.node.include',
         ]
         if '{{ cookiecutter.frontend_style }}' == WEBAPP_VITE:
-            # Vite variant: the webpack configs are not used
+            # Vite variant: webpack configs and the babel/jest stack are not used
             cleanup_paths += [
                 'webapp/webapp/webpack',
+                'webapp/.babelrc',
             ]
         else:
-            # Webpack variant: the vite config is not used
+            # Webpack variant: the vite/vitest setup is not used
             cleanup_paths += [
                 'webapp/vite.config.ts',
+                'webapp/webapp/types/vitest.d.ts',
+                'webapp/webapp/src/storybook.test.tsx',
             ]
     elif '{{ cookiecutter.frontend_style }}' in [SPA, SPA_NEXT]:
         cleanup_paths += [
@@ -98,14 +101,33 @@ def cleanup():
             '{{ cookiecutter.django_folder_name }}/templates/registration/',
         ]
 
-    if '{{ cookiecutter.webapp_include_storybook }}' == NO and '{{ cookiecutter.frontend_style }}' in [WEBAPP, WEBAPP_VITE]:
-        cleanup_paths += [
-            'webapp/webapp/src/.storybook',
-            'webapp/webapp/src/storyshots.test.js',
-            'webapp/webapp/src/components/Counter/Counter.stories.tsx',
-            'webapp/webapp/src/components/HelloWorld/HelloWorld.stories.tsx',
-            'webapp/webapp/src/components/NavigationBar/NavigationBar.stories.tsx',
-        ]
+    if '{{ cookiecutter.frontend_style }}' in [WEBAPP, WEBAPP_VITE]:
+        if '{{ cookiecutter.webapp_include_storybook }}' == NO:
+            cleanup_paths += [
+                'webapp/webapp/src/.storybook',
+                'webapp/webapp/src/.storybook-vite',
+                'webapp/webapp/src/storyshots.test.js',
+                'webapp/webapp/src/storybook.test.tsx',
+                'webapp/webapp/src/components/Counter/Counter.stories.tsx',
+                'webapp/webapp/src/components/HelloWorld/HelloWorld.stories.tsx',
+                'webapp/webapp/src/components/NavigationBar/NavigationBar.stories.tsx',
+            ]
+        elif '{{ cookiecutter.frontend_style }}' == WEBAPP_VITE:
+            # Swap in the Storybook setup built on @storybook/react-vite.
+            # Storyshots does not exist for Storybook 8, so the snapshot
+            # test is webpack-only.
+            rename_paths += [
+                ('webapp/webapp/src/.storybook', 'webapp/webapp/src/.storybook-webpack'),
+                ('webapp/webapp/src/.storybook-vite', 'webapp/webapp/src/.storybook'),
+            ]
+            cleanup_paths += [
+                'webapp/webapp/src/.storybook-webpack',
+                'webapp/webapp/src/storyshots.test.js',
+            ]
+        else:
+            cleanup_paths += [
+                'webapp/webapp/src/.storybook-vite',
+            ]
 
     if '{{ cookiecutter.use_cypress }}' == NO:
         cleanup_paths += [
@@ -119,7 +141,7 @@ def cleanup():
     else:
         if '{{ cookiecutter.frontend_style }}' in [SPA, SPA_NEXT]:
             # Order is important: rename first, then cleanup
-            rename_paths = [
+            rename_paths += [
                 ('cypress/cypress.json', 'app/cypress.json'),
                 ('cypress/integration/spa.auth.spec.js', 'cypress/integration/auth.spec.js'),
                 ('cypress/', 'app/cypress'),
@@ -129,7 +151,7 @@ def cleanup():
             ]
         elif '{{ cookiecutter.frontend_style }}' in [WEBAPP, WEBAPP_VITE]:
             # Order is important: rename first, then cleanup
-            rename_paths = [
+            rename_paths += [
                 ('cypress/cypress.json', 'webapp/cypress.json'),
                 ('cypress/integration/webapp.auth.spec.js', 'cypress/integration/auth.spec.js'),
                 ('cypress/', 'webapp/cypress'),
@@ -344,16 +366,35 @@ def strip_typescript(cwd):
 
     try:
         # Directory mode converts .ts/.tsx to .js/.jsx; other files (scss,
-        # plain js, ...) are not copied over, so merge them in afterwards
+        # plain js, ...) are not copied over, so merge them in afterwards.
+        # Hidden directories (e.g. .storybook) are skipped entirely by the
+        # directory mode, so their .ts/.tsx files are converted one by one.
         run_npx(['detype@2', 'webapp/src', 'webapp/src.detyped'], webapp_dir)
         for root, _dirs, files in os.walk(src_dir):
             rel = os.path.relpath(root, src_dir)
             for name in files:
+                src_file = os.path.join(root, name)
                 if name.endswith(('.ts', '.tsx')):
+                    stripped_name = (
+                        name[:-4] + '.jsx' if name.endswith('.tsx') else name[:-3] + '.js'
+                    )
+                    if os.path.exists(os.path.join(detyped_dir, rel, stripped_name)):
+                        continue
+                    os.makedirs(os.path.join(detyped_dir, rel), exist_ok=True)
+                    run_npx(
+                        [
+                            'detype@2',
+                            os.path.relpath(src_file, webapp_dir),
+                            os.path.relpath(
+                                os.path.join(detyped_dir, rel, stripped_name), webapp_dir
+                            ),
+                        ],
+                        webapp_dir,
+                    )
                     continue
                 dst_dir = os.path.join(detyped_dir, rel)
                 os.makedirs(dst_dir, exist_ok=True)
-                shutil.copy2(os.path.join(root, name), os.path.join(dst_dir, name))
+                shutil.copy2(src_file, os.path.join(dst_dir, name))
         shutil.rmtree(src_dir)
         os.rename(detyped_dir, src_dir)
 

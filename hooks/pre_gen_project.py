@@ -74,11 +74,6 @@ def check_remote_repository_updates():
 
 
 def validate_config():
-    # Storybook is wired into the webpack config; it is not supported with the Vite variant
-    if '{{ cookiecutter.frontend_style }}' == WEBAPP_VITE and '{{ cookiecutter.webapp_include_storybook }}' == YES:
-        print("webapp_include_storybook=yes is not supported with frontend_style=webapp-vite")
-        sys.exit(1)
-
     # Ensure the selected repo name is usable
     repo_name = '{{ cookiecutter.repo_name }}'
     assert_msg = 'Repo name should be valid Python identifier!'

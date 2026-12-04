@@ -105,6 +105,8 @@ type information with [detype](https://github.com/cyco130/detype), leaving plain
 Same as Webapp, but bundled with [Vite](https://vitejs.dev/) and integrated through
 [django-vite](https://github.com/MrBin99/django-vite). Enabled with `frontend_style == webapp-vite`.
 During development the Vite dev server (port 5173) serves the assets referenced by the Django-rendered page.
+Tests run on [Vitest](https://vitest.dev/); Storybook uses Storybook 8 with @storybook/react-vite and
+story snapshots are covered by a Vitest portable-stories test instead of storyshots.
 
 
 ## Kubernetes / Helm deployment

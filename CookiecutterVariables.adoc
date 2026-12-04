@@ -317,7 +317,10 @@ include::cookiecutter.json[tags=frontend_style]
 [id=webapp_include_storybook]
 === webapp_include_storybook
 
-Webapp only: Include storybook configuration? Not supported with `frontend_style=webapp-vite`.
+Webapp variants only: Include storybook configuration? The `webapp` variant uses Storybook 6 with the
+webpack builder (including storyshots snapshot tests); `webapp-vite` uses Storybook 8 with
+https://github.com/storybookjs/storybook/tree/next/code/frameworks/react-vite[@storybook/react-vite],
+which reuses the application's vite.config. Storyshots does not exist for Storybook 8; the vite variant instead snapshots all stories with Vitest + portable stories (`webapp/src/storybook.test.tsx`).
 
 .definition
 [source,json]

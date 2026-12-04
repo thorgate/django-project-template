@@ -386,11 +386,36 @@ def test_webapp_vite_generate(cookies, default_project):
 
     assert result.project.join('webapp/vite.config.ts').exists()
     assert not result.project.join('webapp/webapp/webpack/').exists()
+    assert not result.project.join('webapp/webapp/src/.storybook-vite/').exists()
 
     with open(result.project.join('pyproject.toml')) as f:
         contents = f.read()
     assert 'django-vite' in contents
     assert 'django-webpack-loader' not in contents
+
+    validate_project_works(result, default_project)
+
+
+@pytest.mark.env("STORYBOOK_VITE")
+def test_webapp_vite_storybook_generate(cookies, default_project):
+    default_project.update({
+        'frontend_style': WEBAPP_VITE,
+        'webapp_include_storybook': YES,
+    })
+    result = generate_project(cookies, default_project)
+
+    assert result.project.join('webapp/webapp/src/.storybook/main.ts').exists()
+    assert not result.project.join('webapp/webapp/src/.storybook-vite/').exists()
+    # Storyshots is webpack/Storybook 6 only; vite uses portable stories + vitest
+    assert not result.project.join('webapp/webapp/src/storyshots.test.js').exists()
+    assert result.project.join('webapp/webapp/src/storybook.test.tsx').exists()
+
+    with open(result.project.join('webapp/package.json')) as f:
+        contents = f.read()
+    assert '@storybook/react-vite' in contents
+    assert 'addon-storyshots' not in contents
+    assert 'vitest' in contents
+    assert '"jest"' not in contents
 
     validate_project_works(result, default_project)
 
@@ -432,6 +457,7 @@ def test_storybook_not_generate(cookies, default_project):
     result = generate_project(cookies, default_project)
 
     assert not result.project.join('webapp/webapp/src/.storybook/').exists()
+    assert not result.project.join('webapp/webapp/src/.storybook-vite/').exists()
 
 
 def test_invalid_project_name_is_error(cookies, default_project):

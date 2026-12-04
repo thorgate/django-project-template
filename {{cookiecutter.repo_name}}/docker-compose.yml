@@ -58,7 +58,7 @@ services:
       context: .
       dockerfile: Dockerfile-node
     ports:
-# - {%- if cookiecutter.frontend_style == WEBAPP and cookiecutter.webapp_include_storybook == YES %}
+# - {%- if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] and cookiecutter.webapp_include_storybook == YES %}
       - "6006:80"
 # - {%- endif %}
 # - {%- if cookiecutter.frontend_style == SPA or cookiecutter.frontend_style == SPA_NEXT %}

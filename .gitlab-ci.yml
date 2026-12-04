@@ -70,6 +70,26 @@ test_STORYBOOK:
   variables:
     TEST_TAG: STORYBOOK
 
+test_STORYBOOK_VITE:
+  extends: .test_tag
+  variables:
+    TEST_TAG: STORYBOOK_VITE
+
+test_WEBAPP_VITE:
+  extends: .test_tag
+  variables:
+    TEST_TAG: WEBAPP_VITE
+
+test_WEBAPP_NO_TYPESCRIPT:
+  extends: .test_tag
+  variables:
+    TEST_TAG: WEBAPP_NO_TYPESCRIPT
+
+test_WEBAPP_VITE_NO_TYPESCRIPT:
+  extends: .test_tag
+  variables:
+    TEST_TAG: WEBAPP_VITE_NO_TYPESCRIPT
+
 test_SPA:
   extends: .test_tag
   variables:

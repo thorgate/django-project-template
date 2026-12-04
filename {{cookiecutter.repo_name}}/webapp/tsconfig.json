@@ -19,7 +19,7 @@
     "skipLibCheck": true,
     "jsx": "react",
     "lib": ["es2017", "dom", "esnext"],
-    "module": "commonjs",
+    "module": "{% if cookiecutter.frontend_style == WEBAPP_VITE %}esnext{% else %}commonjs{% endif %}",
     "moduleResolution": "node",
     "target": "es6",
     "baseUrl": "./webapp/src"
@@ -27,6 +27,8 @@
   "exclude": [
     "node_modules",
     "webapp/build",
+    "storybook-static",
+    "coverage",
     "polyfills",
     "scripts",
     "*.config.js"

@@ -45,6 +45,9 @@ app/coverage/
 # Node Project files
 webapp/webapp/build/
 webapp/coverage/
+{%- if cookiecutter.webapp_include_storybook == YES %}
+webapp/storybook-static/
+{%- endif %}
 {%- if cookiecutter.frontend_style == WEBAPP %}
 webapp/webapp/webpack-stats.json
 {%- endif %}
