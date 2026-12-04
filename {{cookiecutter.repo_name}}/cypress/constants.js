@@ -4,7 +4,7 @@ export const URLS = {
     // - {% if cookiecutter.frontend_style == SPA or cookiecutter.frontend_style == SPA_NEXT %}
     // -     {% set login_url="/auth/login" %}
     // -     {% set logout_url="/auth/logout" %}
-    // - {% elif cookiecutter.frontend_style == WEBAPP %}
+    // - {% elif cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
     // -     {% set login_url="/login" %}
     // -     {% set logout_url="/logout" %}
     // - {% endif %}

@@ -182,7 +182,7 @@ https://pytest-django.readthedocs.org/en/latest/index.html
 You can also calculate tests coverage via `make coverage`. The results will be in the following directories:
 
 - python: [`{{cookiecutter.repo_name}}/cover`](./{{cookiecutter.repo_name}}/cover)
-- javascript: [{% if cookiecutter.frontend_style == WEBAPP %}`webapp/coverage`{% else %}`app/coverage`{% endif %}](./{% if cookiecutter.frontend_style == WEBAPP %}webapp/coverage{% else %}app/coverage{% endif %})
+- javascript: [{% if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}`webapp/coverage`{% else %}`app/coverage`{% endif %}](./{% if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}webapp/coverage{% else %}app/coverage{% endif %})
 
 ## Running code formatting tools
 

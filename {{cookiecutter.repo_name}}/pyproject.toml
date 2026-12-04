@@ -43,11 +43,15 @@ dependencies = [
     # - {%- endif %}
     "sentry-sdk>=2.19.2,<3",
     "redis>=6.0,<9",
-    # - {% if cookiecutter.frontend_style == WEBAPP %}
+    # - {% if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
     "django-crispy-forms==1.11.*",
     "django-reverse-js==0.1.3",
     "django-settings-export==1.2.*",
+    # - {% if cookiecutter.frontend_style == WEBAPP %}
     "django-webpack-loader==1.4.*",
+    # - {% else %}
+    "django-vite==3.*",
+    # - {% endif %}
     # - {% elif cookiecutter.frontend_style == SPA or cookiecutter.frontend_style == SPA_NEXT %}
     "djangorestframework>=3.17,<4",
     "djangorestframework_simplejwt[crypto]>=5.4.0,<6",
@@ -173,7 +177,7 @@ norecursedirs = [
     ".data",
 # - {% if cookiecutter.frontend_style == SPA or cookiecutter.frontend_style == SPA_NEXT %}
     "app",
-# - {% elif cookiecutter.frontend_style == WEBAPP %}
+# - {% elif cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
     "webapp",
 # - {% endif %}
     "node_modules",
@@ -236,7 +240,7 @@ exclude = [
     "docs",
     "cover",
     "fabfile.py",
-# - {% if cookiecutter.frontend_style == WEBAPP %}
+# - {% if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
     "webapp",
 # - {% endif %}
     "templates",

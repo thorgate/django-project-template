@@ -1,4 +1,14 @@
-const baseConfig = require('../../webpack/config.dev');
+const makeConfig = require('../../webpack/config.base');
+
+// Use the base config directly: the dev config adds the react-refresh
+// dev-server plugin, which neither Storybook nor Jest (storyshots) can load.
+const baseConfig = makeConfig({
+    filenameTemplate: 'webapp/[name]',
+    mode: 'development',
+    devtool: 'eval-source-map',
+    minimize: false,
+    publicPath: '/assets/',
+});
 
 module.exports = {
     webpackFinal: (config) => {
@@ -16,5 +26,5 @@ module.exports = {
             },
         };
     },
-    stories: ['../**/*.stories.[tj]s'],
+    stories: ['../**/*.stories.[tj]s?(x)'],
 };

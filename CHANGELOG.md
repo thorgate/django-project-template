@@ -11,6 +11,11 @@ Note: Try to add categories to changes and link to MRs/Issues
 -->
 
 ## Development
+
+- [NEW] Add `webapp-vite` frontend style: the webapp variant bundled with Vite and integrated via [django-vite](https://github.com/MrBin99/django-vite) instead of webpack + django-webpack-loader.
+- [NEW] Webapp sources are now TypeScript. New `webapp_typescript` option (`yes`/`no`); with `no` the post-generation hook strips the type information with [detype](https://github.com/cyco130/detype) leaving plain JS files (requires `npx` or Docker on the host).
+- [Changed] Webapp dev mode now runs webpack-dev-server (or the Vite dev server); Django is exposed on port 8001 for the webpack variant while the dev server owns port 8000.
+- [Changed] Webapp global styles are part of the `app` bundle; `render_bundle 'styles'` was removed from base.html and the frontend bootstraps itself on DOMContentLoaded (no more inline `<script>project.init()</script>`).
  
 **Breaking:** CookieCutter variable `domain_name` has been renamed to `live_domain_name` for extra clarity. Before updating your project to this template version you need to manually change `domain_name` to `live_domain_name` in the `.cookiecutterrc` file inside your project.
 

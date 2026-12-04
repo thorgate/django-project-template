@@ -9,44 +9,63 @@
     5.1.2 is the last version that ships definitions. Only reachable transitively
     (via @types/glob), hence a resolution rather than a devDependency. #}
   "resolutions": {
-    "@types/minimatch": "5.1.2"
+    "@types/minimatch": "5.1.2",
+    "@types/react": "^18.3.12",
+    "react-test-renderer": "18.3.1"
   },
   "dependencies": {
+    {%- if cookiecutter.frontend_style == WEBAPP %}
     "@babel/polyfill": "^7.12.1",
+    {%- endif %}
     "@reduxjs/toolkit": "^1.5.0",
     "@sentry/react": "5.20.1",
     "@thorgate/babel-preset": "^2.0.0",
-    "autoprefixer": "8.4.1",
+    "autoprefixer": "^10.4.20",
     "babel-core": "^7.0.0-bridge.0",
+    {%- if cookiecutter.frontend_style == WEBAPP %}
     "babel-loader": "8.2.2",
+    {%- endif %}
     "babel-preset-razzle": "^4.0.4",
     "bootstrap": "4.3.1",
+    {%- if cookiecutter.frontend_style == WEBAPP %}
     "cssnano": "^7.1.9",
     "css-loader": "^7.1.4",
+    {%- endif %}
     {%- if cookiecutter.use_cypress == YES %}
     "cypress": "^7.1.0",
     "cypress-multi-reporters": "^1.4.0",
     {%- endif %}
+    {%- if cookiecutter.frontend_style == WEBAPP %}
     "mini-css-extract-plugin": "^2.10.2",
     "minimizer-webpack-plugin": "^5.6.0",
+    {%- endif %}
     "postcss": "^8.5.15",
+    {%- if cookiecutter.frontend_style == WEBAPP %}
     "postcss-loader": "^8.2.1",
+    {%- endif %}
     "prop-types": "15.8.1",
     "react": "18.3.1",
     "react-bootstrap": "^1.6.8",
     "react-dom": "18.3.1",
     "react-redux": "7.2.2",
     "redux-logger": "^3.0.6",
+    {%- if cookiecutter.frontend_style == WEBAPP %}
     "resolve-url-loader": "^5.0.0",
-    "sass": "^1.100.0",
+    {%- endif %}
+    "sass": "^1.100.0"
+    {%- if cookiecutter.frontend_style == WEBAPP -%}
+    ,
     "sass-loader": "^16.0.8",
     "url-loader": "^4.1.1",
     "webpack": "^5.107.2",
     "webpack-bundle-tracker": "^2.0.1",
     "webpack-cli": "^5.1.4"
+    {%- endif %}
   },
   "devDependencies": {
+    {%- if cookiecutter.frontend_style == WEBAPP %}
     "@pmmmwh/react-refresh-webpack-plugin": "^0.6.3",
+    {%- endif %}
     {%- if cookiecutter.webapp_include_storybook == YES %}
     "@storybook/addon-storyshots": "^6.1.21",
     "@storybook/react": "^6.1.21",
@@ -54,20 +73,37 @@
     "@testing-library/jest-dom": "^5.11.6",
     "@testing-library/react": "^11.2.2",
     "@thorgate/eslint-config": "^2.1.0",
+    {%- if cookiecutter.webapp_typescript == YES %}
     "@thorgate/eslint-config-typescript": "^2.1.0",
+    {%- endif %}
     "@thorgate/prettier-config": "1.0.1",
+    {%- if cookiecutter.webapp_typescript == YES %}
     "@types/node": "18.15.13",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/react-redux": "^7.1.34",
+    "@types/redux-logger": "^3.0.13",
     "@typescript-eslint/eslint-plugin": "^4.12.0",
     "@typescript-eslint/parser": "^4.12.0",
+    {%- endif %}
+    {%- if cookiecutter.frontend_style == WEBAPP_VITE %}
+    "@vitejs/plugin-react": "^4.3.4",
+    {%- endif %}
     "babel-eslint": "10.1.0",
     "babel-jest": "^26.6.3",
     "eslint": "^7.5.0",
     "eslint-config-airbnb": "^18.2.1",
+    {%- if cookiecutter.webapp_typescript == YES %}
     "eslint-config-airbnb-typescript": "^12.0.0",
+    {%- endif %}
     "eslint-config-prettier": "^8.1.0",
     "eslint-config-react-app": "^6.0.0",
+    {%- if cookiecutter.webapp_typescript == YES %}
     "eslint-import-resolver-typescript": "^2.3.0",
+    {%- endif %}
+    {%- if cookiecutter.frontend_style == WEBAPP %}
     "eslint-import-resolver-webpack": "^0.13.1",
+    {%- endif %}
     "eslint-plugin-flowtype": "^5.2.0",
     "eslint-plugin-import": "^2.22.1",
     "eslint-plugin-jest": "^24.1.3",
@@ -78,23 +114,35 @@
     "jest": "^26.6.3",
     "jest-junit": "^12.0.0",
     "prettier": "2.2.1",
+    {%- if cookiecutter.frontend_style == WEBAPP %}
     "react-refresh": "^0.19.0",
+    {%- endif %}
     {%- if cookiecutter.webapp_include_storybook == YES %}
-    "react-test-renderer": "16.14.0",
+    "react-test-renderer": "18.3.1",
     {%- endif %}
     "stylelint": "9.2.0",
-    "stylelint-config-standard": "18.2.0",
+    "stylelint-config-standard": "18.2.0"
+    {%- if cookiecutter.webapp_typescript == YES -%}
+    ,
     "typed-scss-modules": "^8.1.1",
-    "typescript": "^4.9.5",
+    "typescript": "^4.9.5"
+    {%- endif %}
+    {%- if cookiecutter.frontend_style == WEBAPP_VITE -%}
+    ,
+    "vite": "^5.4.11"
+    {%- endif %}
+    {%- if cookiecutter.frontend_style == WEBAPP -%}
+    ,
     "webpack-dev-server": "~5.2.0"
+    {%- endif %}
   },
   "jest": {
     "collectCoverageFrom": [
-      "webapp/src/**/*.{js,jsx}",
-      "!webapp/src/main.js",
-      "!webapp/src/test-setup.js",
-      "!webapp/src/test-utils.js",
-      "!webapp/src/**/*.stories.js",
+      "webapp/src/**/*.{js,jsx,ts,tsx}",
+      "!webapp/src/main.{js,jsx,ts,tsx}",
+      "!webapp/src/test-setup.{js,ts}",
+      "!webapp/src/test-utils.{js,jsx,ts,tsx}",
+      "!webapp/src/**/*.stories.{js,jsx,ts,tsx}",
       "!**/node_modules/**"
     ],
     "coverageReporters": [
@@ -139,7 +187,7 @@
     ],
     "setupFilesAfterEnv": [
       "@testing-library/jest-dom",
-      "<rootDir>/webapp/src/test-setup.js"
+      "<rootDir>/webapp/src/test-setup.{% if cookiecutter.webapp_typescript == YES %}ts{% else %}js{% endif %}"
     ],
     "testMatch": [
       "<rootDir>/webapp/**/__tests__/**/*.(ts|js)?(x)",
@@ -159,9 +207,15 @@
     "verbose": true
   },
   "scripts": {
+    {%- if cookiecutter.frontend_style == WEBAPP %}
     "dev": "cd webapp && NODE_ENV=development webpack serve --config webpack/config.dev.js --color",
     "build": "cd webapp && NODE_ENV=production webpack --config webpack/config.production.js --progress --profile --color",
     "build-quiet": "cd webapp && NODE_ENV=production webpack --config webpack/config.production.js",
+    {%- else %}
+    "dev": "vite",
+    "build": "vite build",
+    "build-quiet": "vite build --logLevel error",
+    {%- endif %}
     {%- if cookiecutter.webapp_include_storybook == YES %}
     "build-storybook": "build-storybook -c webapp/src/.storybook",
     {%- endif %}
@@ -176,15 +230,21 @@
     "prettier-check-all": "yarn prettier-check 'webapp/src/**/*.{js,jsx,ts,tsx}'",
     "prettier-format": "prettier --write",
     "prettier-format-all": "yarn prettier-format 'webapp/src/**/*.{js,jsx,ts,tsx}'",
+    {%- if cookiecutter.webapp_typescript == YES %}
     "lint": "yarn lint:eslint && yarn lint:tsc",
-    "lint:eslint": "eslint webapp/src",
     "lint:tsc": "tsc --noEmit",
+    {%- else %}
+    "lint": "yarn lint:eslint",
+    {%- endif %}
+    "lint:eslint": "eslint webapp/src",
     {%- if cookiecutter.webapp_include_storybook == YES %}
     "storybook": "start-storybook -c webapp/src/.storybook -p 6006",
     {%- endif %}
     "stylelint": "cd static/styles-src && stylelint '**/*.scss'",
-    "typegen": "typed-scss-modules -e named webapp/src",
-    "typegen-check": "typed-scss-modules -e named --listDifferent webapp/src",
+    {%- if cookiecutter.webapp_typescript == YES %}
+    "typegen": "typed-scss-modules webapp/src",
+    "typegen-check": "typed-scss-modules --listDifferent webapp/src",
+    {%- endif %}
     "test": "NODE_ENV=test jest",
     {%- if cookiecutter.webapp_include_storybook == YES %}
     "test:update": "NODE_ENV=test jest -u",

@@ -2,7 +2,7 @@
 .idea
 
 {{cookiecutter.django_folder_name}}/node_modules/
-{% if cookiecutter.frontend_style == WEBAPP %}web{% endif %}app/node_modules/
+{% if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}web{% endif %}app/node_modules/
 venv/
 
 .data*/

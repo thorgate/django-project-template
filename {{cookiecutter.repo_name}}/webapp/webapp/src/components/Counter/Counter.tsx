@@ -1,7 +1,10 @@
-import React, { useState, useCallback } from 'react';
-import PropTypes from 'prop-types';
+import React, { useCallback, useState } from 'react';
 
-const Counter = ({ initialCount }) => {
+interface CounterProps {
+    initialCount?: number;
+}
+
+const Counter = ({ initialCount = 0 }: CounterProps) => {
     const [count, setCount] = useState(initialCount);
     const increment = useCallback(() => setCount(count + 1), [count]);
 
@@ -13,14 +16,6 @@ const Counter = ({ initialCount }) => {
             </button>
         </div>
     );
-};
-
-Counter.propTypes = {
-    initialCount: PropTypes.number,
-};
-
-Counter.defaultProps = {
-    initialCount: 0,
 };
 
 export default Counter;

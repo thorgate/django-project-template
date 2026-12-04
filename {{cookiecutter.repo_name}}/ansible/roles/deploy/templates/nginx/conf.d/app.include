@@ -13,7 +13,7 @@ add_header X-Frame-Options {{ cookiecutter.x_frame_options }};
 # https://www.owasp.org/index.php/List_of_useful_HTTP_headers#X-Content-Type-Options
 add_header X-Content-Type-Options nosniff;
 
-{%- if cookiecutter.frontend_style == WEBAPP %}
+{%- if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
 # Force enable Cross-site scripting (XSS) filter built into most recent web browsers.
 #
 # https://www.owasp.org/index.php/List_of_useful_HTTP_headers#X-XSS-Protection

@@ -51,6 +51,7 @@ def default_project():
         "repo_name": "ci_project",
         "include_celery": NO,
         "webapp_include_storybook": NO,
+        "webapp_typescript": YES,
         "test_host": "test1.thorgate.eu",
         "python_version": "3.12",
         "node_version": "20",

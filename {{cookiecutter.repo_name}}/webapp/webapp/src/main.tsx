@@ -1,11 +1,12 @@
+import '../../static/styles-src/main.scss';
+
 import * as Sentry from '@sentry/react';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 
-import HelloWorld from 'components/HelloWorld';
-import renderNavigationBar from 'components/NavigationBar';
-
+import HelloWorld from './components/HelloWorld';
+import renderNavigationBar from './components/NavigationBar';
 import configureAppStore from './store';
 
 // Configure Sentry in deployed envs
@@ -20,13 +21,14 @@ if (process.env.NODE_ENV === 'production') {
         Sentry.captureException(evt.reason);
     });
     // If we have authenticated user, pass its data on to Sentry
-    if (DJ_CONST.user) {
+    const { user } = DJ_CONST;
+    if (user) {
         Sentry.configureScope((scope) => {
             scope.setUser({
-                id: DJ_CONST.user.id,
-                email: DJ_CONST.user.email,
+                id: String(user.id),
+                email: user.email,
             });
-            Sentry.setContext('name', DJ_CONST.user.name);
+            Sentry.setContext('name', { name: user.name });
         });
     }
 }
@@ -48,8 +50,21 @@ function init() {
     root.render(
         <Provider store={store}>
             <HelloWorld />
-        </Provider>,
+        </Provider>
     );
+}
+
+// Both init functions are no-ops when their mount point is not on the page,
+// so the app can bootstrap itself on every page load.
+function start() {
+    initNavigationBar();
+    init();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+} else {
+    start();
 }
 
 export { init, initNavigationBar };

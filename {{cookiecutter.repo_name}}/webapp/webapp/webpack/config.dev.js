@@ -52,6 +52,11 @@ module.exports = {
     devServer: {
         port: 8000,
         hot: true,
+        // Also write bundles to disk so Django can serve the page directly
+        // (port 8001, cypress) without going through the dev server
+        devMiddleware: {
+            writeToDisk: true,
+        },
         // Prevent flooding the console with hot reload messages
         client: {
             logging: 'warn',

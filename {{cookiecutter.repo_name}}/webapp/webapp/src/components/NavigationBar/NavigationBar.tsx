@@ -1,5 +1,5 @@
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 
 import { Container, Nav, Navbar } from 'react-bootstrap';
 
@@ -59,11 +59,11 @@ class NavigationBar extends React.Component {
     }
 }
 
-const renderNavigationBar = (containerID) => {
+const renderNavigationBar = (containerID: string) => {
     const element = document.getElementById(containerID);
 
     if (element) {
-        const container = ReactDOM.createRoot(element);
+        const container = createRoot(element);
         container.render(<NavigationBar />);
     }
 };

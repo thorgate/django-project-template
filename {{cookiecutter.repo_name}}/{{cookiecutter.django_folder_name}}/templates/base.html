@@ -1,7 +1,11 @@
 {% raw %}{% load static %}
-{% load i18n %}
-{% load render_bundle from webpack_loader %}{% endraw %}
+{% load i18n %}{% endraw %}
 {% if cookiecutter.frontend_style == WEBAPP %}
+{% raw %}{% load render_bundle from webpack_loader %}{% endraw %}
+{% else %}
+{% raw %}{% load django_vite %}{% endraw %}
+{% endif %}
+{% if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
 {% raw %}{% load reversejs %}{% endraw %}
 {% endif %}{% raw %}
 
@@ -29,22 +33,24 @@
                 user: null,
             {% endif %}
         };
-        {% endraw %}{% if cookiecutter.frontend_style == WEBAPP %}{% raw %}
+        {% endraw %}{% if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}{% raw %}
         {% reverse_js %}
         {% endraw %}{% endif %}{% raw %}
     </script>
 
-    {% endraw %}{% if cookiecutter.frontend_style == WEBAPP %}{% raw %}
+    {% endraw %}{% if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}{% raw %}
     <script type="text/javascript" src="{% url 'javascript-catalog' %}"></script>
 
     {% endraw %}{% endif %}{% raw %}
 
-    {# In production, don't include the styles js file (which is unused anyway) #}
-    {% if settings.DEBUG %}
-        {% render_bundle 'styles' %}
-    {% else %}
-        {% render_bundle 'styles' 'css' %}
-    {% endif %}
+    {% endraw %}{% if cookiecutter.frontend_style == WEBAPP %}{% raw %}
+    {# Global styles are part of the app bundle; load the CSS in head so the page is styled before JS runs #}
+    {% render_bundle 'app' 'css' %}
+    {% endraw %}{% else %}{% raw %}
+    {% vite_hmr_client %}
+    {% vite_react_refresh %}
+    {% vite_asset '{% endraw %}webapp/src/main.{% if cookiecutter.webapp_typescript == YES %}tsx{% else %}jsx{% endif %}{% raw %}' %}
+    {% endraw %}{% endif %}{% raw %}
     {% block css %}{% endblock css %}{% endraw %}
     {% raw %}
 
@@ -59,7 +65,7 @@
         <p class="browserupgrade">You are using an <strong>outdated</strong> browser. Please <a href="http://browsehappy.com/">upgrade your browser</a> to improve your experience.</p>
     <![endif]-->
 
-    {% endraw %}{% if cookiecutter.frontend_style == WEBAPP %}{% raw %}
+    {% endraw %}{% if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}{% raw %}
     <div id="navigation-bar">
         <header class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
             <div class="container">
@@ -107,11 +113,8 @@
         {% block content %}{% endblock content %}
     </div>
 
-    {% render_bundle 'app' %}
     {% endraw %}{% if cookiecutter.frontend_style == WEBAPP %}{% raw %}
-    <script>
-        {% endraw %}{{cookiecutter.repo_name}}{% raw %}.initNavigationBar();
-    </script>
+    {% render_bundle 'app' 'js' %}
     {% endraw %}{% endif %}{% raw %}
     {% block scripts %}{% endblock scripts %}{% endraw %}{% raw %}
   </body>

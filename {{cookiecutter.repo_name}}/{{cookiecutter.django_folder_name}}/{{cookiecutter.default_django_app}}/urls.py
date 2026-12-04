@@ -2,7 +2,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
-# - {%- if cookiecutter.frontend_style == WEBAPP %}
+# - {%- if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
 from django.views.generic.base import TemplateView
 from django.views.i18n import JavaScriptCatalog
 # - {% elif  cookiecutter.frontend_style == SPA or cookiecutter.frontend_style == SPA_NEXT %}
@@ -17,7 +17,7 @@ from {{ cookiecutter.default_django_app }}.views import liveness
 admin.autodiscover()
 
 urlpatterns = [
-    # - {%- if cookiecutter.frontend_style == WEBAPP %}
+    # - {%- if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
     path("", include("accounts.urls")),
     path("", TemplateView.as_view(template_name="home.html"), name="home"),
     path("jsi18n/", JavaScriptCatalog.as_view(), name="javascript-catalog"),

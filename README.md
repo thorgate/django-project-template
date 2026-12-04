@@ -94,8 +94,17 @@ Translations are done with [i18next](https://www.i18next.com/) and its companion
 ### Webapp
 
 React powered application rendered with Django templates. This is the default option. Enabled with `frontend_style == webapp`.
-During development separate container is used to build assets. In production, node built with multi-stage image.
+During development a separate container runs webpack-dev-server which proxies to Django. In production, assets are built with a multi-stage node image.
 Translations are done with Django JavaScriptCatalog.
+
+The sources are TypeScript by default; set `webapp_typescript == no` to have the post-generation hook strip the
+type information with [detype](https://github.com/cyco130/detype), leaving plain JS files (requires `npx` or Docker on the host).
+
+### Webapp (Vite)
+
+Same as Webapp, but bundled with [Vite](https://vitejs.dev/) and integrated through
+[django-vite](https://github.com/MrBin99/django-vite). Enabled with `frontend_style == webapp-vite`.
+During development the Vite dev server (port 5173) serves the assets referenced by the Django-rendered page.
 
 
 ## Kubernetes / Helm deployment

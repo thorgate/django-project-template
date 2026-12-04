@@ -1,15 +1,18 @@
-import PropTypes from 'prop-types';
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { createTitle, setTitle, selectTitle } from 'ducks/title';
-import { useEffectOnce } from 'utils/hooks';
-
+import { createTitle, selectTitle, setTitle } from '../../ducks/title';
+import { AppDispatch } from '../../store';
+import { useEffectOnce } from '../../utils/hooks';
 import Counter from '../Counter';
 import WelcomeTest from '../WelcomeTest';
-import * as styles from './HelloWorld.scss';
+import styles from './HelloWorld.module.scss';
 
-export const HelloWorldBase = ({ title }) => (
+interface HelloWorldBaseProps {
+    title: string;
+}
+
+export const HelloWorldBase = ({ title }: HelloWorldBaseProps) => (
     <>
         <h1 className={styles.title}>{title}</h1>
         <Counter />
@@ -17,12 +20,8 @@ export const HelloWorldBase = ({ title }) => (
     </>
 );
 
-HelloWorldBase.propTypes = {
-    title: PropTypes.string.isRequired,
-};
-
 const HelloWorld = () => {
-    const dispatch = useDispatch();
+    const dispatch = useDispatch<AppDispatch>();
 
     useEffectOnce(() => {
         dispatch(setTitle('Hello world from Redux!'));

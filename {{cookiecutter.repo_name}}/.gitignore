@@ -41,11 +41,13 @@ app/coverage/
 
 # Missing translations file
 **/locales/**/*.missing.json
-{%- elif cookiecutter.frontend_style == WEBAPP %}
+{%- elif cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
 # Node Project files
 webapp/webapp/build/
 webapp/coverage/
+{%- if cookiecutter.frontend_style == WEBAPP %}
 webapp/webapp/webpack-stats.json
+{%- endif %}
 
 {% endif %}
 {%- if cookiecutter.use_kubernetes == YES %}

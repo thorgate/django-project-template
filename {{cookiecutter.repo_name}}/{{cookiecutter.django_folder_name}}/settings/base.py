@@ -75,10 +75,14 @@ INSTALLED_APPS = [
     "database_view",
     DEFAULT_DJANGO_APP,
     # Third-party apps
-    # - {% if cookiecutter.frontend_style == WEBAPP %}
+    # - {% if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
     "django_reverse_js",
-    "webpack_loader",
     "crispy_forms",
+    # - {%- if cookiecutter.frontend_style == WEBAPP %}
+    "webpack_loader",
+    # - {%- else %}
+    "django_vite",
+    # - {%- endif %}
     # - {%- else %}
     "rest_framework",
     "django_filters",
@@ -165,7 +169,7 @@ TEMPLATES = [
                 "django.template.context_processors.static",
                 "django.template.context_processors.tz",
                 "django.contrib.messages.context_processors.messages",
-                # - {%- if cookiecutter.frontend_style == WEBAPP %}
+                # - {%- if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
                 "django_settings_export.settings_export",
                 # - {%- endif %}
             ],
@@ -272,7 +276,7 @@ STATIC_ROOT = "/files/assets"
 STATIC_URL = env.str("DJANGO_STATIC_URL", default="/assets/")
 STATICFILES_DIRS = (
     os.path.join(SITE_ROOT, "static"),
-    # - {%- if cookiecutter.frontend_style == WEBAPP %}
+    # - {%- if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
     os.path.join(SITE_ROOT, "webapp", "build"),
     # - {%- endif %}
 )
@@ -289,7 +293,7 @@ AUTH_USER_MODEL = "accounts.User"
 
 
 # Static site url, used when we need absolute url but lack request object, e.g. in email sending.
-# - {%- if cookiecutter.frontend_style == WEBAPP %}
+# - {%- if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
 SITE_URL = env.str("DJANGO_SITE_URL", default="http://127.0.0.1:8000")
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 # - {% elif  cookiecutter.frontend_style == SPA or cookiecutter.frontend_style == SPA_NEXT %}
@@ -329,7 +333,7 @@ LOGOUT_REDIRECT_URL = "login"
 # - {%- endif %}
 
 
-# - {%- if cookiecutter.frontend_style == WEBAPP %}
+# - {%- if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
 # Crispy-forms
 CRISPY_TEMPLATE_PACK = "bootstrap4"
 # - {%- endif %}
@@ -449,6 +453,7 @@ if SENTRY_DSN and not IS_DOCKER_BUILD:
         send_default_pii=True,
     )
 
+# - {%- if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
 # - {%- if cookiecutter.frontend_style == WEBAPP %}
 
 WEBPACK_LOADER = {
@@ -457,6 +462,20 @@ WEBPACK_LOADER = {
         "STATS_FILE": os.path.join(SITE_ROOT, "webapp", "webpack-stats.json"),
     },
 }
+# - {%- else %}
+
+# django-vite: in DEBUG the assets are served by the Vite dev server (port 5173),
+# otherwise they are read from the build manifest produced by `yarn build`.
+DJANGO_VITE = {
+    "default": {
+        "dev_mode": DEBUG,
+        "dev_server_host": env.str("DJANGO_VITE_DEV_SERVER_HOST", default="localhost"),
+        "dev_server_port": env.int("DJANGO_VITE_DEV_SERVER_PORT", default=5173),
+        "manifest_path": os.path.join(SITE_ROOT, "webapp", "build", ".vite", "manifest.json"),
+        "static_url_prefix": "",
+    },
+}
+# - {%- endif %}
 
 # All these settings will be made available to javascript app
 SETTINGS_EXPORT = [

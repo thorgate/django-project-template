@@ -299,6 +299,12 @@ include::cookiecutter.json[tags=gitlab_repo_url]
 
 Set the type of frontend to use.
 
+* `webapp` - React powered application rendered with Django templates, bundled with Webpack.
+* `webapp-vite` - Same as `webapp` but bundled with https://vitejs.dev/[Vite] and integrated via
+  https://github.com/MrBin99/django-vite[django-vite].
+* `spa` - Separate single-page application backed by Django Rest Framework.
+* `spa-next` - Separate Next.js application backed by Django Rest Framework.
+
 .definition
 [source,json]
 ----
@@ -311,13 +317,29 @@ include::cookiecutter.json[tags=frontend_style]
 [id=webapp_include_storybook]
 === webapp_include_storybook
 
-Webapp only: Include storybook configuration?
+Webapp only: Include storybook configuration? Not supported with `frontend_style=webapp-vite`.
 
 .definition
 [source,json]
 ----
 {
 include::cookiecutter.json[tags=webapp_include_storybook]
+}
+----
+
+
+[id=webapp_typescript]
+=== webapp_typescript
+
+Webapp variants only: Keep the webapp sources in TypeScript (`yes`, the default) or strip the type
+information and leave plain JS files (`no`). Stripping happens in the post-generation hook using
+https://github.com/cyco130/detype[detype] and requires either Node.js (`npx`) or Docker on the host.
+
+.definition
+[source,json]
+----
+{
+include::cookiecutter.json[tags=webapp_typescript]
 }
 ----
 

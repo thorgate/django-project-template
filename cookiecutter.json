@@ -92,7 +92,7 @@
     "_ end::gitlab_repo_url[] ": "",
 
     "_ tag::frontend_style[] ":"",
-    "frontend_style": ["webapp", "spa", "spa-next"],
+    "frontend_style": ["webapp", "webapp-vite", "spa", "spa-next"],
     "_ end::frontend_style[] ": "",
 
     "_ tag::x_frame_options[] ":"",
@@ -106,6 +106,10 @@
     "_ tag::webapp_include_storybook[] ":"",
     "webapp_include_storybook": ["no", "yes"],
     "_ end::webapp_include_storybook[] ": "",
+
+    "_ tag::webapp_typescript[] ":"",
+    "webapp_typescript": ["yes", "no"],
+    "_ end::webapp_typescript[] ": "",
 
     "_ tag::spa_django_host_prefix[] ":"",
     "spa_django_host_prefix": "office",

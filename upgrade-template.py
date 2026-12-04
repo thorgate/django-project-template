@@ -26,6 +26,7 @@ from copy import deepcopy
 
 
 WEBAPP = "webapp"
+WEBAPP_VITE = "webapp-vite"
 SPA = "spa"
 SPA_NEXT = "spa-next"
 
@@ -335,7 +336,7 @@ def apply_frontend_codemods(path, template_path):
     context = load_context(context_path)
     frontend_style = context['cookiecutter']['frontend_style']
 
-    if frontend_style == WEBAPP:
+    if frontend_style in (WEBAPP, WEBAPP_VITE):
         frontend_path = join(path, 'webapp', 'webapp', 'src')
     elif frontend_style == SPA:
         frontend_path = join(path, 'app', 'src')

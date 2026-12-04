@@ -32,11 +32,10 @@ function makeConfig(options) {
     return {
         entry: {
             app: [
-                // Must come after vendor styles - if any defined
-                path.resolve(project_root, 'static', 'styles-src', 'main.scss'),
                 // Main entry point of the app, the entrypoint will be exposed as output.library
                 '@babel/polyfill',
-                'main.js',
+                // Extension-less so it resolves to main.tsx or main.jsx via resolve.extensions
+                'main',
             ],
             adminStyles: path.resolve(project_root, 'static', 'styles-src', 'admin.scss'),
         },
@@ -71,7 +70,7 @@ function makeConfig(options) {
 
                                         return null;
                                     },
-                                    namedExport: true,
+                                    namedExport: false,
                                     exportLocalsConvention: 'dashesOnly',
                                     mode: resourcePath => {
                                         if (/styles-src|node_modules/.test(resourcePath)) {
@@ -161,7 +160,7 @@ function makeConfig(options) {
 
         resolve: {
             modules: ['webapp/src', 'node_modules'],
-            extensions: ['.js', '.ts', '.tsx'],
+            extensions: ['.js', '.jsx', '.ts', '.tsx'],
             alias: {
                 '@app': path.resolve(project_root, 'webapp', 'src'),
             },

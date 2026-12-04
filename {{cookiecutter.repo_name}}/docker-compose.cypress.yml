@@ -13,7 +13,7 @@ services:
       - "${DJANGO_PORT}:${DJANGO_PORT}"
     volumes:
       - "./{{cookiecutter.django_folder_name}}:/app"
-# -   {%- if cookiecutter.frontend_style == WEBAPP %}
+# -   {%- if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
       - "./webapp/static:/app/static"
       - "./webapp/webapp:/app/webapp"
 # -   {%- endif %}
@@ -46,7 +46,7 @@ services:
 # - {%- if cookiecutter.frontend_style == SPA or cookiecutter.frontend_style == SPA_NEXT %}
       - "./app:/app"
       - ".data/pnpm:/usr/local/share/.cache/.pnpm-store"
-# - {%- elif cookiecutter.frontend_style == WEBAPP %}
+# - {%- elif cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
       - "./webapp:/app"
 # - {% endif %}
       - ".data/node_modules_cypress:/app/node_modules"

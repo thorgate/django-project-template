@@ -9,7 +9,7 @@ DEBUG = False
 
 if not IS_DOCKER_BUILD:
     # Static site url, used when we need absolute url but lack request object, e.g. in email sending.
-    # - {%- if cookiecutter.frontend_style == WEBAPP %}
+    # - {%- if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
     SITE_URL = env.str("DJANGO_SITE_URL")
     # - {%- elif cookiecutter.frontend_style == SPA %}
     SITE_URL = env.str("APP_SITE_URL")

@@ -29,7 +29,7 @@ POETRY_WRAPPER_IMAGE_NAME ?= $(PROJECT_NAME)-poetry-wrapper
 
 # - {%- if cookiecutter.frontend_style == SPA or cookiecutter.frontend_style == SPA_NEXT %}
 JS_COBERTURA="app/coverage/cobertura-coverage.xml"
-# - {% elif cookiecutter.frontend_style == WEBAPP %}
+# - {% elif cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
 JS_COBERTURA="webapp/coverage/cobertura-coverage.xml"
 # - {%- endif %}
 
@@ -264,7 +264,7 @@ $(SITE_ROOT)/settings/local_test.py:
 
 
 .PHONY:
-{%- if cookiecutter.frontend_style == 'webapp' %}
+{%- if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
 coverage-py: webapp/webapp/build  ## Runs python/django test coverage calculation
 {%- else %}
 coverage-py: ## Runs python/django test coverage calculation
@@ -293,7 +293,7 @@ patch-coverage-js-paths:  ## Updates the paths in JS cobertura report to make it
 	sed -i -e "s|<source>../</source>| |" ${JS_COBERTURA}
 	sed -i -e "s|<sources>| |" ${JS_COBERTURA}
 	sed -i -e "s|</sources>| |" ${JS_COBERTURA}
-{%- if cookiecutter.frontend_style == 'webapp' %}
+{%- if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
 	sed -i -e "s|app/|webapp/|" ${JS_COBERTURA}
 {%- endif %}
 
@@ -319,10 +319,10 @@ test-js: clean
 
 
 .PHONY:
-test-py: clean{% if cookiecutter.frontend_style == 'webapp' %} webapp/webapp/build{% endif %}
+test-py: clean{% if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %} webapp/webapp/build{% endif %}
 	@echo -e "$(CYAN)Running automatic django tests$(COFF)"
 	@docker compose run --rm django py.test $(cmd)
-{%- if cookiecutter.frontend_style == 'webapp' %}
+{%- if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
 
 webapp/webapp/build:
 	mkdir -p webapp/webapp/build
@@ -352,7 +352,11 @@ lint-py: ruff-format-check ruff-lint prospector
 endif
 
 .PHONY:
+{%- if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] and cookiecutter.webapp_typescript == NO %}
+lint-js: prettier-check-all eslint
+{%- else %}
 lint-js: prettier-check-all eslint node-typecheck
+{%- endif %}
 
 .PHONY:
 lint: lint-py lint-js
@@ -382,10 +386,12 @@ eslint:
 	@echo -e "$(CYAN)Running ESLint$(COFF)"
 	@docker compose run --rm node {% if cookiecutter.frontend_style == SPA or cookiecutter.frontend_style == SPA_NEXT %}pnpm{% else %}yarn{% endif %} lint:eslint $(cmd)
 
+{%- if not (cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] and cookiecutter.webapp_typescript == NO) %}
 .PHONY:
 node-typecheck:
 	@echo "$(CYAN)Running Node Typecheck(COFF)"
 	@docker compose run --rm node {% if cookiecutter.frontend_style == SPA or cookiecutter.frontend_style == SPA_NEXT %}pnpm{% else %}yarn{% endif %} lint:tsc $(cmd)
+{%- endif %}
 
 
 .PHONY:
@@ -497,7 +503,7 @@ docker-logs:
 .PHONY:
 makemessages:
 	docker compose run --rm django ./manage.py makemessages -a
-{%- if cookiecutter.frontend_style == WEBAPP %}
+{%- if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
 	docker compose run --rm django ./manage.py makemessages -a -d djangojs
 {%- endif %}
 

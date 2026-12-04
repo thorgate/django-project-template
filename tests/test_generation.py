@@ -8,7 +8,7 @@ import pytest
 from cookiecutter.config import USER_CONFIG_PATH
 from cookiecutter.exceptions import FailedHookException
 
-from .constants import YES, NO, WEBAPP, SPA, SPA_NEXT, ALPINE, DEBIAN
+from .constants import YES, NO, WEBAPP, WEBAPP_VITE, SPA, SPA_NEXT, ALPINE, DEBIAN
 
 
 def generate_project(cookies, config):
@@ -375,6 +375,54 @@ def test_kubernetes_generate(cookies, default_project, frontend_style):
     assert len(django_env['stringData']['DJANGO_SECRET_KEY']) == 64
 
     validate_helm(result)
+
+
+@pytest.mark.env("WEBAPP_VITE")
+def test_webapp_vite_generate(cookies, default_project):
+    default_project.update({
+        'frontend_style': WEBAPP_VITE,
+    })
+    result = generate_project(cookies, default_project)
+
+    assert result.project.join('webapp/vite.config.ts').exists()
+    assert not result.project.join('webapp/webapp/webpack/').exists()
+
+    with open(result.project.join('pyproject.toml')) as f:
+        contents = f.read()
+    assert 'django-vite' in contents
+    assert 'django-webpack-loader' not in contents
+
+    validate_project_works(result, default_project)
+
+
+@pytest.mark.env("WEBAPP_NO_TYPESCRIPT")
+def test_webapp_no_typescript_generate(cookies, default_project):
+    default_project.update({
+        'webapp_typescript': NO,
+    })
+    result = generate_project(cookies, default_project)
+
+    assert result.project.join('webapp/webapp/src/main.jsx').exists()
+    assert not result.project.join('webapp/webapp/src/main.tsx').exists()
+    assert not result.project.join('webapp/tsconfig.json').exists()
+    assert not result.project.join('webapp/webapp/types/').exists()
+
+    validate_project_works(result, default_project)
+
+
+@pytest.mark.env("WEBAPP_VITE_NO_TYPESCRIPT")
+def test_webapp_vite_no_typescript_generate(cookies, default_project):
+    default_project.update({
+        'frontend_style': WEBAPP_VITE,
+        'webapp_typescript': NO,
+    })
+    result = generate_project(cookies, default_project)
+
+    assert result.project.join('webapp/vite.config.js').exists()
+    assert not result.project.join('webapp/vite.config.ts').exists()
+    assert result.project.join('webapp/webapp/src/main.jsx').exists()
+
+    validate_project_works(result, default_project)
 
 
 def test_storybook_not_generate(cookies, default_project):

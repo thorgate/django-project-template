@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 import errno
+import json
 import os
 import shutil
 import subprocess
@@ -9,6 +10,7 @@ from typing import List, Tuple
 YES = "{{YES}}"
 NO = "{{NO}}"
 WEBAPP = "{{WEBAPP}}"
+WEBAPP_VITE = "{{WEBAPP_VITE}}"
 SPA = "{{SPA}}"
 SPA_NEXT = "{{SPA_NEXT}}"
 ALPINE = "{{ALPINE}}"
@@ -54,7 +56,7 @@ def cleanup():
             '{{ cookiecutter.django_folder_name }}/{{ cookiecutter.default_django_app }}/tasks.py',
         ]
 
-    if '{{ cookiecutter.frontend_style }}' == WEBAPP:
+    if '{{ cookiecutter.frontend_style }}' in [WEBAPP, WEBAPP_VITE]:
         cleanup_paths += [
             'app',
             'app-next',
@@ -73,6 +75,16 @@ def cleanup():
             'deploy/nginx/app.{{cookiecutter.repo_name}}.proxy_node.include',
             'deploy/nginx/common.{{cookiecutter.repo_name}}.node.include',
         ]
+        if '{{ cookiecutter.frontend_style }}' == WEBAPP_VITE:
+            # Vite variant: the webpack configs are not used
+            cleanup_paths += [
+                'webapp/webapp/webpack',
+            ]
+        else:
+            # Webpack variant: the vite config is not used
+            cleanup_paths += [
+                'webapp/vite.config.ts',
+            ]
     elif '{{ cookiecutter.frontend_style }}' in [SPA, SPA_NEXT]:
         cleanup_paths += [
             'webapp',
@@ -86,13 +98,13 @@ def cleanup():
             '{{ cookiecutter.django_folder_name }}/templates/registration/',
         ]
 
-    if '{{ cookiecutter.webapp_include_storybook }}' == NO and '{{ cookiecutter.frontend_style }}' == WEBAPP:
+    if '{{ cookiecutter.webapp_include_storybook }}' == NO and '{{ cookiecutter.frontend_style }}' in [WEBAPP, WEBAPP_VITE]:
         cleanup_paths += [
             'webapp/webapp/src/.storybook',
             'webapp/webapp/src/storyshots.test.js',
-            'webapp/webapp/src/components/Counter/Counter.stories.js',
-            'webapp/webapp/src/components/HelloWorld/HelloWorld.stories.js',
-            'webapp/webapp/src/components/NavigationBar/NavigationBar.stories.js',
+            'webapp/webapp/src/components/Counter/Counter.stories.tsx',
+            'webapp/webapp/src/components/HelloWorld/HelloWorld.stories.tsx',
+            'webapp/webapp/src/components/NavigationBar/NavigationBar.stories.tsx',
         ]
 
     if '{{ cookiecutter.use_cypress }}' == NO:
@@ -115,7 +127,7 @@ def cleanup():
             cleanup_paths += [
                 'app/cypress/integration/webapp.auth.spec.js',  # operate on an already renamed path
             ]
-        elif '{{ cookiecutter.frontend_style }}' == WEBAPP:
+        elif '{{ cookiecutter.frontend_style }}' in [WEBAPP, WEBAPP_VITE]:
             # Order is important: rename first, then cleanup
             rename_paths = [
                 ('cypress/cypress.json', 'webapp/cypress.json'),
@@ -160,7 +172,7 @@ def cleanup():
         cleanup_paths += [
             "helm_deploy",
         ]
-    elif '{{ cookiecutter.frontend_style }}' == WEBAPP:
+    elif '{{ cookiecutter.frontend_style }}' in [WEBAPP, WEBAPP_VITE]:
         # No separate node app to configure, so no node secrets to seal.
         cleanup_paths += [
             "helm_deploy/dev/secrets/node-env.yaml",
@@ -223,7 +235,137 @@ def cleanup():
     for src, dst in symlinks:
         os.symlink(src, dst)
 
+    if (
+        '{{ cookiecutter.frontend_style }}' in [WEBAPP, WEBAPP_VITE]
+        and '{{ cookiecutter.webapp_typescript }}' == NO
+    ):
+        strip_typescript(cwd)
+
     run_lint_fix(cwd)
+
+
+def run_npx(args, cwd):
+    """Run an npx command, falling back to the project's node Docker image.
+
+    Used by the TypeScript stripping step, which needs a node toolchain that
+    may not be available on the host.
+    """
+    if shutil.which('npx') is not None:
+        try:
+            subprocess.check_call(
+                ['npx', '--version'],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        except (subprocess.CalledProcessError, OSError):
+            pass  # broken npx shim, fall back to Docker
+        else:
+            return subprocess.check_call(['npx', '--yes'] + args, cwd=cwd)
+
+    if shutil.which('docker') is not None:
+        return subprocess.check_call([
+            'docker', 'run', '--rm',
+            '-u', f'{os.getuid()}:{os.getgid()}',
+            '-e', 'HOME=/tmp',
+            '-v', f'{cwd}:/work',
+            '-w', '/work',
+            'node:{{ cookiecutter.node_version }}-alpine',
+            'npx', '--yes',
+        ] + args)
+
+    raise SystemExit(
+        'webapp_typescript=no requires either Node.js (npx) or Docker on the host '
+        'to strip the type information from the webapp sources.'
+    )
+
+
+def strip_typescript(cwd):
+    """Convert the TypeScript webapp sources to plain JS (webapp_typescript=no).
+
+    Uses detype (https://github.com/cyco130/detype), which removes type
+    annotations but keeps formatting and comments intact.
+    """
+    print('Stripping TypeScript type information from webapp sources')
+
+    webapp_dir = os.path.join(cwd, 'webapp')
+
+    # Tooling that only makes sense with TypeScript
+    for path in [
+        os.path.join(webapp_dir, 'tsconfig.json'),
+        os.path.join(webapp_dir, 'typed-scss-modules.config.ts'),
+        os.path.join(webapp_dir, 'webapp', 'types'),
+    ]:
+        if os.path.isdir(path):
+            shutil.rmtree(path)
+        elif os.path.exists(path):
+            os.remove(path)
+
+    src_dir = os.path.join(webapp_dir, 'webapp', 'src')
+    detyped_dir = src_dir + '.detyped'
+
+    # Drop declaration files (e.g. *.module.scss.d.ts) before converting
+    for root, _dirs, files in os.walk(src_dir):
+        for name in files:
+            if name.endswith('.d.ts'):
+                os.remove(os.path.join(root, name))
+
+    # detype formats its output with prettier, which resolves the "prettier" key
+    # in package.json. The @thorgate/prettier-config preset is not installed yet
+    # at this point, so temporarily inline its options.
+    pkg_path = os.path.join(webapp_dir, 'package.json')
+    with open(pkg_path) as fp:
+        original_pkg = fp.read()
+
+    pkg = json.loads(original_pkg)
+    # The stripped output is all plain JS, which the project formats with
+    # trailingComma=all (see the preset's *.js override)
+    pkg['prettier'] = {
+        'trailingComma': 'all',
+        'printWidth': 80,
+        'singleQuote': True,
+        'jsxSingleQuote': False,
+        'endOfLine': 'lf',
+        'tabWidth': 4,
+        'semi': True,
+        'overrides': [
+            {'files': '*.js', 'options': {'trailingComma': 'all'}},
+            {'files': '*.jsx', 'options': {'trailingComma': 'all'}},
+        ],
+    }
+    with open(pkg_path, 'w') as fp:
+        json.dump(pkg, fp, indent=2)
+
+    # Babel (used by detype under the hood) would similarly try to load the
+    # presets from .babelrc, which are not installed yet either.
+    babelrc_path = os.path.join(webapp_dir, '.babelrc')
+    babelrc_backup = babelrc_path + '.pre-detype'
+    if os.path.exists(babelrc_path):
+        os.rename(babelrc_path, babelrc_backup)
+
+    try:
+        # Directory mode converts .ts/.tsx to .js/.jsx; other files (scss,
+        # plain js, ...) are not copied over, so merge them in afterwards
+        run_npx(['detype@2', 'webapp/src', 'webapp/src.detyped'], webapp_dir)
+        for root, _dirs, files in os.walk(src_dir):
+            rel = os.path.relpath(root, src_dir)
+            for name in files:
+                if name.endswith(('.ts', '.tsx')):
+                    continue
+                dst_dir = os.path.join(detyped_dir, rel)
+                os.makedirs(dst_dir, exist_ok=True)
+                shutil.copy2(os.path.join(root, name), os.path.join(dst_dir, name))
+        shutil.rmtree(src_dir)
+        os.rename(detyped_dir, src_dir)
+
+        vite_config = os.path.join(webapp_dir, 'vite.config.ts')
+        if os.path.exists(vite_config):
+            run_npx(['detype@2', 'vite.config.ts', 'vite.config.js'], webapp_dir)
+            os.remove(vite_config)
+    finally:
+        with open(pkg_path, 'w') as fp:
+            fp.write(original_pkg)
+        if os.path.exists(babelrc_backup):
+            os.rename(babelrc_backup, babelrc_path)
 
 
 def kill_lines(path):

@@ -65,7 +65,7 @@ WORKDIR /app
 # Compile translations to .mo files
 RUN DJANGO_DOCKER_BUILD=True python manage.py compilemessages
 
-# - {% if cookiecutter.frontend_style == WEBAPP %}
+# - {% if cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
 
 # Based on Node {{ cookiecutter.node_version }} Alpine image
 FROM node:{{ cookiecutter.node_version }}-alpine as node_builder
@@ -79,7 +79,11 @@ WORKDIR /app
 RUN apk add --no-cache --virtual .build-deps build-base python3
 
 # Copy some utility files
+# - {% if cookiecutter.frontend_style == WEBAPP %}
 COPY ./webapp/.babelrc .
+# - {% else %}
+COPY ./webapp/vite.config.* ./
+# - {% endif %}
 COPY ./webapp/.eslintrc.js .
 COPY ./webapp/.eslintignore .
 
@@ -105,7 +109,9 @@ COPY ./webapp/static /app/static
 
 # Copy all from node image
 COPY --from=node_builder /app/webapp/build /app/webapp/build
+# - {% if cookiecutter.frontend_style == WEBAPP %}
 COPY --from=node_builder /app/webapp/webpack-stats.json /app/webapp/webpack-stats.json
+# - {% endif %}
 # - {% endif %}
 
 CMD bash

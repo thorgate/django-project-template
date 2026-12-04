@@ -118,7 +118,7 @@ test-node:
         coverage_format: cobertura
         path: app/coverage/cobertura-coverage.xml
       junit: app/coverage/junit.xml
-      # - {% elif cookiecutter.frontend_style == WEBAPP %}
+      # - {% elif cookiecutter.frontend_style in [WEBAPP, WEBAPP_VITE] %}
       coverage_report:
         coverage_format: cobertura
         path: webapp/coverage/cobertura-coverage.xml

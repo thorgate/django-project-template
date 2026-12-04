@@ -118,6 +118,7 @@ class TGFiltersModule(Extension):
             SPA="spa",
             SPA_NEXT="spa-next",
             WEBAPP="webapp",
+            WEBAPP_VITE="webapp-vite",
             ALPINE="alpine",
             DEBIAN="debian",
             YES="yes",

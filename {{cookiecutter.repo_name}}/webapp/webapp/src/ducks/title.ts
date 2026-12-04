@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { PayloadAction, createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
 /*
     This specific example doesn't necessarily require redux-thunk
@@ -7,33 +7,39 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 */
 export const createTitle = createAsyncThunk(
     'title/createTitle',
-    async (title) => {
+    async (title: string) => {
         await new Promise((yay) => setTimeout(yay, 1000));
 
         return title;
-    },
+    }
 );
+
+interface TitleState {
+    value: string;
+}
+
+const initialState: TitleState = {
+    value: '',
+};
 
 const titleSlice = createSlice({
     name: 'title',
-    initialState: {
-        value: '',
-    },
+    initialState,
     reducers: {
-        setTitle: (state, action) => {
+        setTitle: (state, action: PayloadAction<string>) => {
             state.value = action.payload;
         },
     },
-    extraReducers: {
-        [createTitle.fulfilled]: (state, action) => {
+    extraReducers: (builder) => {
+        builder.addCase(createTitle.fulfilled, (state, action) => {
             state.value = action.payload;
-        },
+        });
     },
 });
 
 // Action creators are generated for each case reducer function
 export const { setTitle } = titleSlice.actions;
 
-export const selectTitle = (state) => state.title.value;
+export const selectTitle = (state: { title: TitleState }) => state.title.value;
 
 export default titleSlice.reducer;
