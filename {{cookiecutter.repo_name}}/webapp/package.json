@@ -46,6 +46,7 @@
     "webpack-cli": "^5.1.4"
   },
   "devDependencies": {
+    "@pmmmwh/react-refresh-webpack-plugin": "^0.6.3",
     {%- if cookiecutter.webapp_include_storybook == YES %}
     "@storybook/addon-storyshots": "^6.1.21",
     "@storybook/react": "^6.1.21",
@@ -77,13 +78,15 @@
     "jest": "^26.6.3",
     "jest-junit": "^12.0.0",
     "prettier": "2.2.1",
+    "react-refresh": "^0.19.0",
     {%- if cookiecutter.webapp_include_storybook == YES %}
     "react-test-renderer": "16.14.0",
     {%- endif %}
     "stylelint": "9.2.0",
     "stylelint-config-standard": "18.2.0",
     "typed-scss-modules": "^8.1.1",
-    "typescript": "^4.9.5"
+    "typescript": "^4.9.5",
+    "webpack-dev-server": "~5.2.0"
   },
   "jest": {
     "collectCoverageFrom": [
@@ -156,7 +159,7 @@
     "verbose": true
   },
   "scripts": {
-    "dev": "cd webapp && NODE_ENV=development webpack --config webpack/config.dev.js --watch --progress --profile --color",
+    "dev": "cd webapp && NODE_ENV=development webpack serve --config webpack/config.dev.js --color",
     "build": "cd webapp && NODE_ENV=production webpack --config webpack/config.production.js --progress --profile --color",
     "build-quiet": "cd webapp && NODE_ENV=production webpack --config webpack/config.production.js",
     {%- if cookiecutter.webapp_include_storybook == YES %}

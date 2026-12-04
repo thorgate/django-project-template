@@ -1,3 +1,4 @@
+// - {% raw %}
 /* eslint-disable */
 "use strict";
 
@@ -161,3 +162,4 @@ module.exports = {
         done();
     },
 };
+// - {% endraw %}
