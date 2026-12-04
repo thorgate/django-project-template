@@ -26,15 +26,14 @@ import { baseQuery } from "@lib/queries/baseQueriesApi";
 import { BaseItemType, BaseQueryArgType } from "@lib/factories/types";
 
 export type ApiError =
-    | SerializedError
-    | Exclude<BaseQueryError<typeof baseQuery>, undefined>;
+    SerializedError | Exclude<BaseQueryError<typeof baseQuery>, undefined>;
 
 export type OnError = (error: ApiError) => void;
 
 export interface UseAPIBasedFormProps<
     ItemType extends BaseItemType,
     QueryArgType extends BaseQueryArgType,
-    TFieldValues extends FieldValues
+    TFieldValues extends FieldValues,
 > {
     endpoint: ApiEndpointMutation<
         MutationDefinition<QueryArgType, typeof baseQuery, string, ItemType>,
@@ -49,18 +48,18 @@ export interface UseAPIBasedFormProps<
     formProps?: UseFormProps<TFieldValues>;
 }
 
-export interface UseAPIBasedFormResult<TFieldValues extends FieldValues>
-    extends Omit<UseFormReturn<TFieldValues, undefined>, "handleSubmit"> {
+export interface UseAPIBasedFormResult<
+    TFieldValues extends FieldValues,
+> extends Omit<UseFormReturn<TFieldValues, undefined>, "handleSubmit"> {
     isLoading: boolean;
     handleSubmit: () => void;
 }
 
 export const isMutationResultError = (
-    result: unknown
+    result: unknown,
 ): result is {
     error:
-        | SerializedError
-        | Exclude<BaseQueryError<typeof baseQuery>, undefined>;
+        SerializedError | Exclude<BaseQueryError<typeof baseQuery>, undefined>;
 } => isRecord(result) && result.hasOwnProperty("error");
 
 const hasSubErrorsField = (data: unknown): data is { errors: unknown } =>
@@ -72,7 +71,7 @@ export const extractErrorsRecursively = <T>(
     referenceValue: unknown,
     errors: unknown,
     setError: (path: Path<T>, error: ErrorOption) => void,
-    currentPath: Path<T>
+    currentPath: Path<T>,
 ): void => {
     const pathPrefix = currentPath === "root" ? "" : `${currentPath}.`;
     if (Array.isArray(referenceValue) && Array.isArray(errors)) {
@@ -81,8 +80,8 @@ export const extractErrorsRecursively = <T>(
                 referenceValue[index],
                 error,
                 setError,
-                `${pathPrefix}${index}` as Path<T>
-            )
+                `${pathPrefix}${index}` as Path<T>,
+            ),
         );
     } else if (isRecord(referenceValue) && isRecord(errors)) {
         Object.entries(errors).forEach(([key, value]) =>
@@ -90,8 +89,8 @@ export const extractErrorsRecursively = <T>(
                 referenceValue[key],
                 value,
                 setError,
-                `${pathPrefix}${key}` as Path<T>
-            )
+                `${pathPrefix}${key}` as Path<T>,
+            ),
         );
     } else {
         setError(currentPath, { message: extractErrorData(errors) });
@@ -103,7 +102,7 @@ const defaultFormProps = {};
 export const useApiBasedForm = <
     ItemType extends BaseItemType,
     QueryArgType extends BaseQueryArgType,
-    TFieldValues extends FieldValues
+    TFieldValues extends FieldValues,
 >({
     endpoint,
     makeQueryArgs,
@@ -159,7 +158,7 @@ export const useApiBasedForm = <
                     value,
                     hasSubErrorsField(data) ? data.errors : data,
                     setError,
-                    "root"
+                    "root",
                 );
             });
         },
@@ -172,11 +171,11 @@ export const useApiBasedForm = <
             extractNonFieldError,
             makeQueryArgs,
             trigger,
-        ]
+        ],
     );
     const handleSubmit = React.useMemo<() => void>(
         () => handleFormSubmit(onSubmit),
-        [handleFormSubmit, onSubmit]
+        [handleFormSubmit, onSubmit],
     );
 
     return {
@@ -197,6 +196,6 @@ export const useLoadingFallbackValueLabel = () => {
             label: t("common:errors.loading"),
             needsRefreshFromApi: true,
         }),
-        [t]
+        [t],
     );
 };

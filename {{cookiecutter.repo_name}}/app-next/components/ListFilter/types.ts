@@ -8,19 +8,19 @@ import {
     RetrieveQueryResult,
 } from "@lib/factories/types";
 
-export type ListResultTypeFromEndpoint<Endpoint> = ResultTypeFrom<
-    QueryDefinitionFromEndpoint<Endpoint>
-> extends RetrieveQueryResult<infer ItemType>
-    ? ItemType extends BaseItemType
-        ? ItemType
-        : never
-    : never;
+export type ListResultTypeFromEndpoint<Endpoint> =
+    ResultTypeFrom<
+        QueryDefinitionFromEndpoint<Endpoint>
+    > extends RetrieveQueryResult<infer ItemType>
+        ? ItemType extends BaseItemType
+            ? ItemType
+            : never
+        : never;
 
-export type ListQueryArgFromEndpoint<Endpoint> = QueryArgFrom<
-    QueryDefinitionFromEndpoint<Endpoint>
-> extends BaseQueryArgType
-    ? QueryArgFrom<QueryDefinitionFromEndpoint<Endpoint>>
-    : never;
+export type ListQueryArgFromEndpoint<Endpoint> =
+    QueryArgFrom<QueryDefinitionFromEndpoint<Endpoint>> extends BaseQueryArgType
+        ? QueryArgFrom<QueryDefinitionFromEndpoint<Endpoint>>
+        : never;
 
 export interface CustomFilterWidgetProps<
     QueryArgType extends BaseQueryArgType,
@@ -28,7 +28,7 @@ export interface CustomFilterWidgetProps<
     UrlParameter extends CustomWidgetURLParameterSpecification<
         QueryArgType,
         QueryArg
-    >
+    >,
 > {
     parameter: UrlParameter;
     initial: QueryArgType[QueryArg] | undefined;
@@ -38,7 +38,8 @@ export interface CustomFilterWidgetProps<
 export type CustomFilterWidgetPropsFromEndpoint<
     Endpoint,
     QueryArg extends keyof QueryArgType,
-    QueryArgType extends ListQueryArgFromEndpoint<Endpoint> = ListQueryArgFromEndpoint<Endpoint>
+    QueryArgType extends ListQueryArgFromEndpoint<Endpoint> =
+        ListQueryArgFromEndpoint<Endpoint>,
 > = CustomFilterWidgetProps<
     QueryArgType,
     QueryArg,

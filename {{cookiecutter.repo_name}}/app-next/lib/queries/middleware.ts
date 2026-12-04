@@ -32,7 +32,7 @@ export const rtkQueryErrorLogger: Middleware =
                 i18n?.t ||
                 (((key: string) => key) as (
                     key: string,
-                    context?: unknown
+                    context?: unknown,
                 ) => string);
 
             const payload = action?.payload as
@@ -57,7 +57,7 @@ export const rtkQueryErrorLogger: Middleware =
                 const message = extractNonFieldError(
                     payload,
                     (code) => t("errors.unexpectedErrorWithCode", { code }),
-                    t("errors.unexpectedError")
+                    t("errors.unexpectedError"),
                 );
                 toast.error(message);
             }

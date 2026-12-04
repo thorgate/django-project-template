@@ -2,6 +2,10 @@
   "name": "{{cookiecutter.project_title}}",
   "version": "0.1.0",
   "private": true,
+  "prettier": {
+    "tabWidth": 4,
+    "trailingComma": "all"
+  },
   "scripts": {
     "generate-env": "node ./scripts/generate-env.js",
     "dev": "pnpm generate-env && next dev",

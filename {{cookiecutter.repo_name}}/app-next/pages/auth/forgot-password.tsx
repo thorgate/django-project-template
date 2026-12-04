@@ -30,11 +30,11 @@ export const getServerSideProps = wrapper.getServerSideProps(
                 session,
             },
         };
-    }
+    },
 );
 
 const makeQueryArgs = (
-    values: ForgotPasswordType
+    values: ForgotPasswordType,
 ): UserForgotPasswordCreateApiArg => ({
     forgotPasswordRequest: values,
 });
@@ -60,7 +60,7 @@ const ForgotPassword = () => {
         <>
             <Head>
                 <title>{`${t(
-                    "auth:forgotPassword.title"
+                    "auth:forgotPassword.title",
                 )} - test-project`}</title>
             </Head>
             <div className="p-10 xs:p-0 mx-auto md:w-full md:max-w-md">

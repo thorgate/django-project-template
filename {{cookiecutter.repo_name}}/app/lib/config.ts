@@ -13,10 +13,13 @@ function isBrowser() {
 function getFiltered() {
     return Object.keys(process.env)
         .filter((key) => new RegExp(`^${prefix}_`, "i").test(key))
-        .reduce((env, key) => {
-            env[key] = process.env[key];
-            return env;
-        }, {} as Record<string, string | undefined>);
+        .reduce(
+            (env, key) => {
+                env[key] = process.env[key];
+                return env;
+            },
+            {} as Record<string, string | undefined>
+        );
 }
 
 export function parseValue(

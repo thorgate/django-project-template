@@ -35,8 +35,8 @@ describe("apiSelectFactory", () => {
         // Wait for the options to load from API, at least one option should load
         await waitFor(() =>
             expect(screen.getByRole("listbox").children.length).toBeGreaterThan(
-                1
-            )
+                1,
+            ),
         );
     });
 });

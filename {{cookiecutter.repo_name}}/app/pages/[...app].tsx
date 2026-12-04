@@ -54,11 +54,9 @@ function App() {
 
         return () => {
             if (taskRef.current) {
-                // eslint-disable-next-line react-hooks/exhaustive-deps
                 taskRef.current.cancel();
             }
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isMounted, accessToken]);
 
     // @ts-ignore

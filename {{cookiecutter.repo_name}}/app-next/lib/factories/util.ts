@@ -94,8 +94,7 @@ export const baseParseQueryParameters = <QueryArgType extends BaseQueryArgType>(
                 ) => QueryArgType[typeof parameter.queryArg]);
 
             const convertedValue:
-                | QueryArgType[typeof parameter.queryArg]
-                | undefined =
+                QueryArgType[typeof parameter.queryArg] | undefined =
                 values !== undefined
                     ? extractorFn(values)
                     : parameter.defaultValue;

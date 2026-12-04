@@ -9,11 +9,11 @@ import resetPasswordWatcher from "@/src/sagas/auth/resetPasswordSaga";
 
 const LoginView = loadable(() => import("@/src/views/auth/Login"));
 const SignupView = loadable(() => import("@/src/views/auth/Signup"));
-const ForgotPasswordView = loadable(() =>
-    import("@/src/views/auth/ForgotPassword")
+const ForgotPasswordView = loadable(
+    () => import("@/src/views/auth/ForgotPassword")
 );
-const ResetPasswordView = loadable(() =>
-    import("@/src/views/auth/ResetPassword")
+const ResetPasswordView = loadable(
+    () => import("@/src/views/auth/ResetPassword")
 );
 
 export const createAuthenticationRoutes = (PageNotFoundRoute) => ({

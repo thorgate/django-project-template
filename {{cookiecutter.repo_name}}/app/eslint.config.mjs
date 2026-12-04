@@ -22,6 +22,9 @@ export default tseslint.config(
     eslintReact.configs["recommended-typescript"],
     prettier,
     {
+        linterOptions: {
+            reportUnusedDisableDirectives: "off",
+        },
         plugins: {
             "@next/next": nextPlugin,
             "import-x": importX,
@@ -29,23 +32,17 @@ export default tseslint.config(
         rules: {
             ...nextPlugin.configs.recommended.rules,
             ...nextPlugin.configs["core-web-vitals"].rules,
-            "@typescript-eslint/no-explicit-any": "error",
+            // The legacy SPA codebase predates the stricter defaults; keep
+            // these as warnings instead of errors
+            "@typescript-eslint/no-explicit-any": "warn",
             "@typescript-eslint/no-non-null-assertion": "off",
-            "no-console": "error",
-            "import-x/no-default-export": "error",
-            "import-x/order": "error",
-            "@eslint-react/jsx-no-useless-fragment": "error",
-        },
-    },
-    {
-        files: [
-            "pages/**/*",
-            "**/*.stories.@(js|jsx|mjs|ts|tsx)",
-            "lib/config.ts",
-            "proxy.ts",
-        ],
-        rules: {
+            "@typescript-eslint/no-unused-vars": "warn",
+            "@typescript-eslint/ban-ts-comment": "warn",
+            "@typescript-eslint/no-require-imports": "warn",
+            "no-console": "warn",
             "import-x/no-default-export": "off",
+            "import-x/order": "warn",
+            "@eslint-react/jsx-no-useless-fragment": "warn",
         },
     },
     {

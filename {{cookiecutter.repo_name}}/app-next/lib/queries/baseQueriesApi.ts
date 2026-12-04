@@ -62,7 +62,7 @@ export const baseQuery: BaseQueryFn<
         appUserSlice.actions.setTokens({
             accessToken,
             refreshToken,
-        })
+        }),
     );
 
     return baseQuery(args, api, { ...extraOptions, retryingAuth: true });

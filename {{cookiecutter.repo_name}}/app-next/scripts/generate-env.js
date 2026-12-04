@@ -15,7 +15,7 @@ function writeBrowserEnvironment(env) {
         console.debug(`react-env: ${JSON.stringify(env, null, 2)}`);
     }
     const populate = `window.__ENV = ${JSON.stringify(
-        env
+        env,
     )}; console.log("react-env: Runtime config loaded...");`;
     fs.writeFileSync(path, populate);
 }
@@ -55,7 +55,7 @@ dotenvFiles.forEach((dotenvFile) => {
         require("dotenv-expand").expand(
             require("dotenv").config({
                 path: dotenvFile,
-            })
+            }),
         );
     }
 });

@@ -30,7 +30,7 @@ export const getServerSideProps = wrapper.getServerSideProps(
                 session,
             },
         };
-    }
+    },
 );
 
 const makeQueryArgs = (values: UserCreateType): UserCreateApiArg => ({
@@ -45,7 +45,7 @@ const UserCreate = () => {
             toast.success(t("user:created", { name: user.name }));
             router.push("/users");
         },
-        [t, router]
+        [t, router],
     );
     const onCancel = React.useCallback(() => router.push("/users"), [router]);
     const form = useApiBasedForm<
@@ -62,7 +62,7 @@ const UserCreate = () => {
         <>
             <Head>
                 <title>{`${t(
-                    "common:pageTitles.userCreate"
+                    "common:pageTitles.userCreate",
                 )} - prd_converter`}</title>
             </Head>
             <UserCreateForm

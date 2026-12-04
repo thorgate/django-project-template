@@ -3,8 +3,8 @@ import { GetServerSidePropsContext, PreviewData } from "next";
 import { getServerSession } from "next-auth/next";
 import { AppStore, appUserSlice } from "@lib/store";
 import { queriesApi } from "@lib/queries";
-import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import { defaultLocale } from "@lib/config";
+import { authOptions } from "@/pages/api/auth/[...nextauth]";
 
 export const prepareSession = async (
     store: AppStore,

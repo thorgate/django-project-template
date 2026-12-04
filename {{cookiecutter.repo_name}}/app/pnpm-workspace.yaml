@@ -1,6 +1,12 @@
 allowBuilds:
+  '@parcel/watcher': true
   '@sentry/cli': true
   '@swc/core': true
+  core-js: true
   msw: true
   sharp: true
   unrs-resolver: true
+
+# pnpm no longer reads the "pnpm" field from package.json
+overrides:
+  tg-named-routes: ^1.0.0
